@@ -1,0 +1,3 @@
+{
+  "connectionString": "Host=localhost;Port=5432;Database=appstate;Username=app;Password=app"
+}
