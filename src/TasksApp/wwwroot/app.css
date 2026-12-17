@@ -1,0 +1,26 @@
+.task-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.task-list li {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.35rem 0;
+  border-bottom: 1px solid var(--mud-palette-lines-default, #ddd);
+}
+
+.task-list li .task-title {
+  flex: 1;
+}
+
+.task-list li.done .task-title {
+  color: #777;
+  text-decoration: line-through;
+}
+
+.empty {
+  color: #777;
+}

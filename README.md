@@ -1,6 +1,6 @@
 # appstate-sample
 
-Sample one-page **Tasks** app (ASP.NET Core + Postgres) for trying [appstate](../appstate) save/load.
+Sample one-page **Tasks** app (ASP.NET Core Blazor + MudBlazor + Postgres) for trying [appstate](../appstate) save/load.
 
 ## Run the app
 

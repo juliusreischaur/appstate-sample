@@ -25,6 +25,7 @@ test.describe("Tasks app (restored from fixtures/baseline)", () => {
 
   test("add / toggle / delete against restored state", async ({ page }) => {
     await page.goto("/");
+    await expect(page.getByRole("heading", { name: "Tasks" })).toBeVisible();
 
     const title = `Playwright task ${Date.now()}`;
     await page.getByPlaceholder("New task").fill(title);
@@ -38,7 +39,6 @@ test.describe("Tasks app (restored from fixtures/baseline)", () => {
     await row.getByRole("button", { name: "Delete" }).click();
     await expect(page.getByText(title)).toHaveCount(0);
 
-    // Fixture rows still present after the extra task is gone.
     await expect(page.getByText("Fixture: Buy milk")).toBeVisible();
   });
 });

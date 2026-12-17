@@ -1,0 +1,90 @@
+﻿@page "/"
+@inject TaskStore Store
+@rendermode InteractiveServer
+
+<PageTitle>Tasks</PageTitle>
+
+<MudText Typo="Typo.h4" Class="mb-4">Tasks</MudText>
+
+<div class="d-flex gap-2 mb-4">
+    <MudTextField @bind-Value="_title"
+                  Placeholder="New task"
+                  Variant="Variant.Outlined"
+                  Immediate="true"
+                  OnKeyDown="OnKeyDown"
+                  Class="flex-grow-1" />
+    <MudButton Variant="Variant.Filled"
+               Color="Color.Primary"
+               OnClick="AddAsync"
+               Disabled="string.IsNullOrWhiteSpace(_title)">
+        Add
+    </MudButton>
+</div>
+
+@if (_tasks.Count == 0)
+{
+    <MudText Class="empty">No tasks.</MudText>
+}
+else
+{
+    <ul class="task-list">
+        @foreach (var task in _tasks)
+        {
+            <li class="@(task.Done ? "done" : null)" data-task-id="@task.Id">
+                <MudIconButton Icon="@(task.Done ? Icons.Material.Filled.CheckCircle : Icons.Material.Outlined.RadioButtonUnchecked)"
+                               Color="@(task.Done ? Color.Success : Color.Default)"
+                               aria-label="@($"Toggle {task.Title}")"
+                               OnClick="() => ToggleAsync(task.Id)" />
+                <span class="task-title">@task.Title</span>
+                <MudButton Variant="Variant.Text"
+                           Color="Color.Error"
+                           OnClick="() => DeleteAsync(task.Id)">
+                    Delete
+                </MudButton>
+            </li>
+        }
+    </ul>
+}
+
+@code {
+    private string _title = "";
+    private List<TaskItem> _tasks = [];
+
+    protected override async Task OnInitializedAsync()
+    {
+        await ReloadAsync();
+    }
+
+    private async Task ReloadAsync()
+    {
+        _tasks = (await Store.ListAsync()).ToList();
+    }
+
+    private async Task OnKeyDown(KeyboardEventArgs e)
+    {
+        if (e.Key == "Enter")
+            await AddAsync();
+    }
+
+    private async Task AddAsync()
+    {
+        var title = _title.Trim();
+        if (title.Length == 0)
+            return;
+        await Store.AddAsync(title);
+        _title = "";
+        await ReloadAsync();
+    }
+
+    private async Task ToggleAsync(int id)
+    {
+        await Store.ToggleAsync(id);
+        await ReloadAsync();
+    }
+
+    private async Task DeleteAsync(int id)
+    {
+        await Store.DeleteAsync(id);
+        await ReloadAsync();
+    }
+}
