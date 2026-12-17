@@ -34,17 +34,18 @@ Connection string: `appstate.json` (override with `DATABASE_URL`).
 
 ## Fixture + Playwright
 
-`fixtures/baseline` is a committed **pg_dump custom-format** snapshot (~3 KB binary). Playwright’s `globalSetup` runs:
+`fixtures/baseline` is a committed **pg_dump custom-format** snapshot (~3 KB binary).
 
-```powershell
-dotnet appstate load fixtures/baseline
-```
+Playwright loads it through the **AppState NuGet package** (not the CLI tool):
 
-Then exercises the restored Tasks UI.
+1. Pack the sibling library: `dotnet pack ../appstate/src/AppState -o ../appstate/nupkg`
+2. `NuGet.config` points at `../appstate/nupkg`
+3. `e2e/LoadFixture` has `PackageReference Include="AppState"` and calls `AppState.LoadAsync("fixtures/baseline")`
+4. `e2e/global-setup.ts` runs `dotnet run --project e2e/LoadFixture`
 
 ```powershell
 docker compose up -d
-dotnet tool restore
+dotnet pack ..\appstate\src\AppState -o ..\appstate\nupkg
 npm install
 npx playwright install chromium
 npm test
