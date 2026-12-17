@@ -6,7 +6,7 @@ Sample one-page **Tasks** app (ASP.NET Core Blazor + MudBlazor + Postgres) for t
 
 ```powershell
 docker compose up -d
-dotnet run --project src/TasksApp --urls http://127.0.0.1:5055
+dotnet run --project src/TasksApp --urls "http://0.0.0.0:5055;http://[::]:5055"
 ```
 
 Open http://127.0.0.1:5055

@@ -22,7 +22,7 @@ export default defineConfig({
     },
   ],
   webServer: {
-    command: `dotnet run --project src/TasksApp --urls http://127.0.0.1:${port}`,
+    command: `dotnet run --project src/TasksApp --urls http://0.0.0.0:${port};http://[::]:${port}`,
     url: `${baseURL}/health`,
     reuseExistingServer: !process.env.CI,
     timeout: 120_000,
