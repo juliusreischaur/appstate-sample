@@ -12,3 +12,7 @@ playwright/.cache/
 .venv/
 __pycache__/
 .env
+
+tasksapp-run.log*
+*.log
+*.log.err
