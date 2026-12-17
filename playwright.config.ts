@@ -1,16 +1,14 @@
 import { defineConfig, devices } from "@playwright/test";
-import path from "node:path";
 
 const port = process.env.PORT || "5055";
 const baseURL = `http://127.0.0.1:${port}`;
-const python = process.env.PYTHON || path.join(__dirname, ".venv", "Scripts", "python.exe");
 
 export default defineConfig({
   testDir: "./e2e",
   globalSetup: "./e2e/global-setup.ts",
   fullyParallel: false,
   forbidOnly: !!process.env.CI,
-  retries: process.env.CI ? 1 : 0,
+  retries: 0,
   workers: 1,
   reporter: "list",
   use: {
@@ -24,13 +22,14 @@ export default defineConfig({
     },
   ],
   webServer: {
-    command: `"${python}" -m app`,
+    command: `dotnet run --project src/TasksApp --urls http://127.0.0.1:${port}`,
     url: `${baseURL}/health`,
     reuseExistingServer: !process.env.CI,
     timeout: 120_000,
+    cwd: __dirname,
     env: {
       ...process.env,
-      PORT: port,
+      ASPNETCORE_ENVIRONMENT: "Development",
       DATABASE_URL:
         process.env.DATABASE_URL ||
         "postgresql://app:app@localhost:5432/appstate",

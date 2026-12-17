@@ -1,14 +1,12 @@
 # appstate-sample
 
-Sample one-page **Tasks** app (Flask + Postgres) for trying [appstate](../appstate) save/load.
+Sample one-page **Tasks** app (ASP.NET Core + Postgres) for trying [appstate](../appstate) save/load.
 
 ## Run the app
 
 ```powershell
 docker compose up -d
-py -3 -m venv .venv
-.\.venv\Scripts\pip install -r requirements.txt
-.\.venv\Scripts\python -m app
+dotnet run --project src/TasksApp --urls http://127.0.0.1:5055
 ```
 
 Open http://127.0.0.1:5055
@@ -36,9 +34,7 @@ Connection string: `appstate.json` (override with `DATABASE_URL`).
 
 ## Fixture + Playwright
 
-`fixtures/baseline` is a committed **pg_dump custom-format** snapshot (~3 KB binary — normal git, not LFS). appstate has no text/JSON dump format today, so this is the smallest workable approach.
-
-Playwright’s `globalSetup` runs:
+`fixtures/baseline` is a committed **pg_dump custom-format** snapshot (~3 KB binary). Playwright’s `globalSetup` runs:
 
 ```powershell
 dotnet appstate load fixtures/baseline
@@ -46,9 +42,8 @@ dotnet appstate load fixtures/baseline
 
 Then exercises the restored Tasks UI.
 
-Needs Postgres up (`docker compose up -d`), a local `dotnet-appstate` tool (`dotnet tool restore` after packing the sibling), Node.js, and the Python venv:
-
 ```powershell
+docker compose up -d
 dotnet tool restore
 npm install
 npx playwright install chromium

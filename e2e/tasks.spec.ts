@@ -2,11 +2,14 @@ import { expect, test } from "@playwright/test";
 
 test.describe("Tasks app (restored from fixtures/baseline)", () => {
   test("health sees fixture row count", async ({ request }) => {
-    const res = await request.get("/health");
-    expect(res.ok()).toBeTruthy();
-    const body = await res.json();
-    expect(body.ok).toBe(true);
-    expect(body.tasks).toBe(3);
+    await expect
+      .poll(async () => {
+        const res = await request.get("/health");
+        if (!res.ok())
+          return { status: res.status(), ok: false, tasks: -1 };
+        return await res.json();
+      })
+      .toMatchObject({ ok: true, tasks: 3 });
   });
 
   test("home page shows fixture tasks", async ({ page }) => {
