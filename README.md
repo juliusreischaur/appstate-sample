@@ -1,52 +1,50 @@
 # appstate-sample
 
-Sample one-page **Tasks** app (ASP.NET Core Blazor + MudBlazor + Postgres) for trying [appstate](../appstate) save/load.
+A one-page task list with Postgres, for trying [appstate](../appstate).
 
-## Run the app
+## Run
 
 ```powershell
 docker compose up -d
+```
+
+Open `appstate-sample.sln` in Visual Studio and press F5. The app opens at http://localhost:5055.
+
+Or from a terminal:
+
+```powershell
 dotnet run --project src/TasksApp --urls "http://0.0.0.0:5055;http://[::]:5055"
 ```
 
 Open http://127.0.0.1:5055
 
-Postgres: `localhost:5432`, user/password `app`, database `appstate`.
+Database: `localhost:5432`, user `app`, password `app`, database `appstate`.
 
-Schema and seed load the first time the volume is created. Reset:
+To wipe it and load the seed data again: `docker compose down -v`, then `docker compose up -d`.
 
-```powershell
-docker compose down -v
-docker compose up -d
-```
-
-## Use appstate against this sample
-
-Pack the sibling `appstate` tool, then in this folder:
+## Save and load
 
 ```powershell
+dotnet pack ..\appstate\src\AppState.Cli -o ..\appstate\nupkg
 dotnet tool restore
 dotnet appstate save
 dotnet appstate load
 ```
 
-Connection string: `appstate.json` (override with `DATABASE_URL`).
+The connection string is in `appstate.json`. `DATABASE_URL` overrides it.
 
-## Fixture + Playwright
+## Tests
 
-`fixtures/baseline` is a committed **pg_dump custom-format** snapshot (~3 KB binary).
-
-Playwright loads it through the **AppState NuGet package** (not the CLI tool):
-
-1. Pack the sibling library: `dotnet pack ../appstate/src/AppState -o ../appstate/nupkg`
-2. `NuGet.config` points at `../appstate/nupkg`
-3. `e2e/LoadFixture` has `PackageReference Include="AppState"` and calls `AppState.LoadAsync("fixtures/baseline")`
-4. `e2e/global-setup.ts` runs `dotnet run --project e2e/LoadFixture`
+The tests share one setup. It loads `fixtures/baseline` with `await State.Load(...)`, then starts the app.
 
 ```powershell
 docker compose up -d
-dotnet pack ..\appstate\src\AppState -o ..\appstate\nupkg
-npm install
-npx playwright install chromium
-npm test
+dotnet pack ..\appstate-dotnet\src\AppState -o ..\appstate-dotnet\nupkg
+dotnet test tests/TasksApp.E2E
+```
+
+The first time, install the browser:
+
+```powershell
+powershell -File tests\TasksApp.E2E\bin\Debug\net9.0\playwright.ps1 install chromium
 ```

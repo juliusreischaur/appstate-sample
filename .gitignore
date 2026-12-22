@@ -2,15 +2,7 @@ bin/
 obj/
 .vs/
 *.user
-.node_modules/
-node_modules/
-test-results/
-playwright-report/
-blob-report/
-playwright/.cache/
 .appstate/
-.venv/
-__pycache__/
 .env
 
 tasksapp-run.log*

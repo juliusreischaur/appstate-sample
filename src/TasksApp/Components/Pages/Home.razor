@@ -4,51 +4,78 @@
 
 <PageTitle>Tasks</PageTitle>
 
-<MudText Typo="Typo.h4" Class="mb-4">Tasks</MudText>
-
-<div class="d-flex gap-2 mb-4">
-    <MudTextField @bind-Value="_title"
-                  Placeholder="New task"
-                  Variant="Variant.Outlined"
-                  Immediate="true"
-                  OnKeyDown="OnKeyDown"
-                  Class="flex-grow-1" />
-    <MudButton Variant="Variant.Filled"
-               Color="Color.Primary"
-               OnClick="AddAsync"
-               Disabled="string.IsNullOrWhiteSpace(_title)">
-        Add
-    </MudButton>
-</div>
-
-@if (_tasks.Count == 0)
-{
-    <MudText Class="empty">No tasks.</MudText>
-}
-else
-{
-    <ul class="task-list">
-        @foreach (var task in _tasks)
+<MudStack Spacing="4">
+    <header class="tasks-header">
+        <MudText Typo="Typo.overline" Color="Color.Primary">@Today</MudText>
+        <MudText Typo="Typo.h4" Class="tasks-title">Tasks</MudText>
+        <MudStack Row="true" Spacing="1" AlignItems="AlignItems.Center" Class="mt-3">
+            <MudChip T="string" Size="Size.Small" Variant="Variant.Filled" Color="Color.Primary">@_open open</MudChip>
+            <MudChip T="string" Size="Size.Small" Variant="Variant.Outlined">@_done done</MudChip>
+        </MudStack>
+        @if (_tasks.Count > 0)
         {
-            <li class="@(task.Done ? "done" : null)" data-task-id="@task.Id">
-                <MudIconButton Icon="@(task.Done ? Icons.Material.Filled.CheckCircle : Icons.Material.Outlined.RadioButtonUnchecked)"
-                               Color="@(task.Done ? Color.Success : Color.Default)"
-                               aria-label="@($"Toggle {task.Title}")"
-                               OnClick="() => ToggleAsync(task.Id)" />
-                <span class="task-title">@task.Title</span>
-                <MudButton Variant="Variant.Text"
-                           Color="Color.Error"
-                           OnClick="() => DeleteAsync(task.Id)">
-                    Delete
-                </MudButton>
-            </li>
+            <MudProgressLinear Value="@Progress" Rounded="true" Size="Size.Small" Class="mt-4" />
         }
-    </ul>
-}
+    </header>
+
+    <MudPaper Class="sheet composer-sheet" Elevation="0" Outlined="true">
+        <div class="composer">
+            <MudTextField @bind-Value="_title"
+                          Placeholder="New task"
+                          Variant="Variant.Outlined"
+                          Immediate="true"
+                          Margin="Margin.Dense"
+                          OnKeyDown="OnKeyDown"
+                          Class="flex-grow-1" />
+            <MudButton Variant="Variant.Filled"
+                       Color="Color.Primary"
+                       Size="Size.Large"
+                       OnClick="AddAsync"
+                       Disabled="string.IsNullOrWhiteSpace(_title)">
+                Add
+            </MudButton>
+        </div>
+    </MudPaper>
+
+    <MudPaper Class="sheet task-sheet" Elevation="0" Outlined="true">
+        @if (_tasks.Count == 0)
+        {
+            <div class="empty-state">
+                <MudIcon Icon="@Icons.Material.Outlined.CheckCircle" Size="Size.Large" Color="Color.Primary" />
+                <MudText Typo="Typo.subtitle1">No tasks.</MudText>
+                <MudText Typo="Typo.body2" Class="hint">Add one above to get started.</MudText>
+            </div>
+        }
+        else
+        {
+            <ul class="task-list">
+                @foreach (var task in _tasks)
+                {
+                    <li class="@(task.Done ? "done" : null)" data-task-id="@task.Id">
+                        <MudIconButton Icon="@(task.Done ? Icons.Material.Filled.CheckCircle : Icons.Material.Outlined.RadioButtonUnchecked)"
+                                       Color="@(task.Done ? Color.Success : Color.Default)"
+                                       aria-label="@($"Toggle {task.Title}")"
+                                       OnClick="() => ToggleAsync(task.Id)" />
+                        <span class="task-title">@task.Title</span>
+                        <MudIconButton Icon="@Icons.Material.Outlined.Close"
+                                       Color="Color.Default"
+                                       aria-label="@($"Delete {task.Title}")"
+                                       OnClick="() => DeleteAsync(task.Id)" />
+                    </li>
+                }
+            </ul>
+        }
+    </MudPaper>
+</MudStack>
 
 @code {
     private string _title = "";
     private List<TaskItem> _tasks = [];
+
+    private string Today => DateTime.Now.ToString("dddd, MMMM d");
+    private int _open => _tasks.Count(task => !task.Done);
+    private int _done => _tasks.Count(task => task.Done);
+    private double Progress => _tasks.Count == 0 ? 0 : _done * 100d / _tasks.Count;
 
     protected override async Task OnInitializedAsync()
     {

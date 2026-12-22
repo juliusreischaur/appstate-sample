@@ -19,7 +19,8 @@ if (!app.Environment.IsDevelopment())
     app.UseExceptionHandler("/Error", createScopeForErrors: true);
 }
 
-// Do not redirect HTTP→HTTPS; browsers otherwise see an empty/failed response on :5055.
+// HTTP only — no HTTPS redirection (browsers otherwise fail on :5055).
+app.UseStaticFiles(); // serve NuGet static web assets (_content/MudBlazor/...)
 app.UseAntiforgery();
 app.MapStaticAssets();
 
